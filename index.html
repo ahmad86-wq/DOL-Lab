@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15324F">
+<title>DOL-Lab: Simulator Rangkaian DOL</title>
+<style>
+:root{--bg:#EEF1F4;--card:#fff;--ink:#1B2430;--mut:#46515F;--line:#B8C0CA;--pri:#15324F;--onp:#fff;--amb:#F2A900;--ona:#1B2430;--okb:#E3F3EA;--ok:#14532D;--erb:#FBE9E7;--er:#8A1C12;--cu:#B8742A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11161C;--card:#1B232C;--ink:#E8ECF1;--mut:#A9B3BF;--line:#3A4552;--pri:#0B1D2E;--okb:#16301F;--ok:#9BE3B5;--erb:#3A1A17;--er:#FFB4A8}}
+:root[data-theme="dark"]{--bg:#11161C;--card:#1B232C;--ink:#E8ECF1;--mut:#A9B3BF;--line:#3A4552;--pri:#0B1D2E;--okb:#16301F;--ok:#9BE3B5;--erb:#3A1A17;--er:#FFB4A8}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--pri);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--pri);color:var(--onp);display:flex;align-items:center;gap:10px;padding:8px 14px;min-height:52px}
+header h1{font-size:17px;margin:0;flex:1}
+main{max-width:760px;margin:0 auto;padding:14px 14px 40px}
+section{display:none}section.on{display:block}
+h2{font-size:22px;line-height:1.2;margin:4px 0 10px}h3{font-size:16px;margin:16px 0 6px}
+button,.btn{font:inherit;font-weight:700;min-height:44px;padding:0 14px;border-radius:8px;border:2px solid var(--pri);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.pri{background:var(--amb);border-color:var(--cu);color:var(--ona)}.sel{background:var(--pri);color:var(--onp)}
+header button{min-height:36px;border-color:var(--onp);background:transparent;color:var(--onp)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:block;text-align:left;padding:12px;min-height:84px;border-left:6px solid var(--cu);width:100%}
+.tile small{display:block;font-weight:400;color:var(--mut);font-size:13px;line-height:1.35;margin-top:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.ok{background:var(--okb);color:var(--ok);border:1px solid var(--ok);border-radius:8px;padding:10px;font-weight:700}
+.er{background:var(--erb);color:var(--er);border:1px solid var(--er);border-radius:8px;padding:10px}
+.er li{margin:3px 0}.mut{color:var(--mut);font-size:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:6px 0}
+summary{padding:12px;font-weight:700;cursor:pointer;min-height:24px}details>div{padding:0 12px 12px}
+#bd{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;touch-action:manipulation}
+#bd .blk{fill:var(--bg);stroke:var(--ink);stroke-width:2}#bd text{fill:var(--ink);font-size:11px}
+#bd .t{fill:var(--cu);stroke:var(--ink);stroke-width:1.5}#bd .hit{fill:transparent;cursor:pointer}
+#bd .s .t{fill:var(--amb);stroke-width:3}#bd .h .t{animation:p 0.9s infinite alternate;fill:var(--amb)}
+#bd .w{stroke-linecap:round;fill:none}#bd .wh{stroke:transparent;stroke-width:14;fill:none;cursor:pointer}
+@keyframes p{to{r:10}}
+#bd .rot{display:none;transform-box:fill-box;transform-origin:center}
+#bd.run .rot{display:block;animation:r .6s linear infinite}#bd.run .w{stroke-dasharray:8 5;animation:d .5s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}@keyframes d{to{stroke-dashoffset:-13}}
+@media (prefers-reduced-motion:reduce){#bd.run .rot,#bd.run .w,#bd .h .t{animation:none}}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;font-weight:400;padding:10px 12px;min-height:44px}
+.good{background:var(--okb)!important;border-color:var(--ok)!important}.bad{background:var(--erb)!important;border-color:var(--er)!important}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--pri);color:var(--onp);padding:10px 14px;border-radius:8px;display:none;z-index:20;text-align:center}
+ol,ul{padding-left:22px}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="Kembali ke Beranda" hidden>‹ Beranda</button><h1 id="ttl">DOL-Lab</h1></header>
+<main>
+<section id="beranda" class="on">
+<h2>Rakit rangkaianmu, uji, lalu lihat motornya berputar.</h2>
+<p class="mut">Laboratorium virtual rangkaian DOL (Direct On Line) motor 3 fasa untuk Sistem Kendali kelas XI SMK. Aman, tanpa listrik 380 V, dan bisa dipakai offline.</p>
+<div class="grid">
+<a class="btn tile pri" href="#simulator">Simulator<small>Rakit kabel, lalu Uji Rangkaian</small></a>
+<a class="btn tile" href="#materi">Materi dan komponen<small>Fungsi, simbol, kode terminal</small></a>
+<a class="btn tile" href="#troubleshooting">Troubleshooting<small>Gejala, penyebab, solusi</small></a>
+<a class="btn tile" href="#kuis">Kuis<small>8 soal dengan pembahasan</small></a>
+<a class="btn tile" href="#petunjuk">Petunjuk dan CP/TP<small>Cara memakai aplikasi</small></a>
+<a class="btn tile" href="#tentang">Tentang<small>Versi 1.0 dan sumber aset</small></a>
+</div>
+</section>
+
+<section id="materi">
+<h2>Materi dan pengenalan komponen</h2>
+<div id="komp"></div>
+<h3>Prinsip kerja DOL</h3>
+<ol><li>Tombol ON (NO) ditekan: arus mengalir dari fasa L1 melalui TOR 95-96 dan tombol OFF (NC) ke kumparan A1-A2.</li><li>Kumparan menarik kontak utama 1-3-5 ke 2-4-6, sehingga motor mendapat tegangan 3 fasa dan berputar.</li><li>Kontak bantu 13-14 ikut menutup. Karena dipasang paralel dengan tombol ON, kontaktor tetap aktif walau tombol ON dilepas (self-holding).</li><li>Tombol OFF atau TOR yang trip memutus arus ke kumparan, sehingga motor berhenti.</li></ol>
+<h3>Animasi kontaktor</h3>
+<div class="card"><svg viewBox="0 0 300 90" width="100%" role="img" aria-label="Animasi kontaktor"><rect x="10" y="10" width="70" height="70" fill="none" stroke="currentColor" stroke-width="2" rx="6"/><text x="45" y="50" text-anchor="middle" fill="currentColor" font-size="12">Kumparan</text><line x1="120" y1="20" x2="120" y2="70" stroke="currentColor" stroke-width="3"/><line x1="200" y1="20" x2="200" y2="70" stroke="currentColor" stroke-width="3"/><line id="kon" x1="120" y1="40" x2="200" y2="20" stroke="#B8742A" stroke-width="4"/><text x="260" y="50" text-anchor="middle" fill="currentColor" font-size="12" id="kst">Kontak terbuka</text></svg><div class="row"><button id="ka" class="pri">Beri tegangan kumparan</button></div></div>
+</section>
+
+<section id="simulator">
+<h2>Simulator DOL</h2>
+<div class="row" role="group" aria-label="Pilih mode"><button data-m="Latihan" class="sel">Latihan</button><button data-m="Bebas">Bebas</button><button data-m="Tantangan">Tantangan</button></div>
+<div class="card" id="misi"></div>
+<svg id="bd" viewBox="0 0 360 500" aria-label="Papan rangkaian DOL. Ketuk dua terminal untuk menarik kabel."></svg>
+<div class="row"><button id="uji" class="pri">Uji Rangkaian</button><button id="hint">Petunjuk</button><button id="undo">Hapus kabel terakhir</button><button id="reset">Reset</button></div>
+<p class="mut">Ketuk dua terminal untuk menarik kabel. Ketuk kabel untuk menghapusnya. Warna kabel: L1 merah, L2 kuning, L3 hitam, N biru.</p>
+<div id="hasil" aria-live="polite"></div>
+<div class="row" id="onoff" hidden><button id="bon" class="pri">Tekan ON</button><button id="boff">Tekan OFF</button></div>
+</section>
+
+<section id="kuis"><h2>Kuis evaluasi</h2><div id="qz"></div></section>
+
+<section id="troubleshooting">
+<h2>Troubleshooting</h2><p class="mut">Pilih gejala untuk melihat kemungkinan penyebab dan cara memperbaikinya.</p><div id="tb"></div>
+</section>
+
+<section id="petunjuk">
+<h2>Petunjuk penggunaan</h2>
+<ol><li>Buka Materi untuk mengenal komponen dan cara kerja DOL.</li><li>Buka Simulator, pilih mode Latihan, lalu ketuk dua terminal untuk menarik kabel.</li><li>Tekan Uji Rangkaian dan baca hasilnya. Perbaiki kabel jika muncul pesan kesalahan.</li><li>Coba mode Bebas dan Tantangan (skor dan waktu), lalu kerjakan Kuis.</li></ol>
+<h3>Capaian dan tujuan pembelajaran</h3>
+<div class="card"><b>CP:</b> peserta didik mampu merencanakan, merangkai, menguji, dan menganalisis gangguan sistem pengendali motor listrik.<ul><li>TP 1: menjelaskan fungsi komponen dan prinsip kerja rangkaian DOL.</li><li>TP 2: merangkai rangkaian daya dan kontrol DOL sesuai gambar kerja.</li><li>TP 3: menganalisis dan memperbaiki kesalahan pada rangkaian DOL.</li></ul></div>
+</section>
+
+<section id="tentang">
+<h2>Tentang DOL-Lab</h2>
+<div class="card"><p><b>DOL-Lab: Simulator Rangkaian DOL Motor Listrik 3 Fasa</b>, versi 1.0. Media pembelajaran Sistem Kendali kelas XI SMK, program keahlian Teknik Ketenagalistrikan.</p><p>Rujukan: buku Sistem Kendali, PUIL, dan standar simbol IEC. Seluruh ikon dan animasi dibuat dengan SVG dan CSS pada aplikasi ini; huruf memakai font bawaan perangkat; tidak ada data pribadi yang disimpan.</p><p class="mut">Skor terbaik: <span id="best">belum ada</span></p></div>
+</section>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const NAMES={beranda:"DOL-Lab",materi:"Materi",simulator:"Simulator DOL",kuis:"Kuis",troubleshooting:"Troubleshooting",petunjuk:"Petunjuk",tentang:"Tentang"};
+function route(){let h=location.hash.slice(1);if(!NAMES[h])h="beranda";$$("section").forEach(s=>s.classList.toggle("on",s.id===h));$("#ttl").textContent=NAMES[h];$("#back").hidden=h==="beranda";clearInterval(tm);if(h==="simulator")setMode(mode);scrollTo(0,0)}
+addEventListener("hashchange",route);$("#back").onclick=()=>location.hash="beranda";
+let tt;function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(tt);tt=setTimeout(()=>e.style.display="none",2600)}
+function best(k,v){try{let o=JSON.parse(localStorage.getItem("dollab")||"{}");if(v!=null&&v>(o[k]||0)){o[k]=v;localStorage.setItem("dollab",JSON.stringify(o))}return o}catch(e){return {}}}
+function showBest(){const o=best();const a=[];if(o.t)a.push("Tantangan "+o.t);if(o.q)a.push("Kuis "+o.q+"/8");$("#best").textContent=a.join(", ")||"belum ada"}
+
+/* Materi */
+const KOMP=[["MCB 3 fasa (Q1)","Pemutus arus utama; memutus saat hubung singkat atau beban lebih. Terminal masuk 1-3-5, keluar 2-4-6."],["Kontaktor (KM1)","Saklar elektromagnetik. Kumparan A1-A2, kontak utama 1-3-5 ke 2-4-6, kontak bantu NO 13-14 untuk self-holding."],["TOR / thermal overload relay (F2)","Melindungi motor dari arus berlebih. Kontak daya 1-3-5 ke 2-4-6 dan kontak NC 95-96 dipasang seri pada rangkaian kontrol."],["Tombol OFF (S0, NC)","Normally closed; ditekan untuk memutus arus ke kumparan sehingga motor berhenti."],["Tombol ON (S1, NO)","Normally open; ditekan untuk mengalirkan arus ke kumparan sehingga motor start."],["Motor 3 fasa (M)","Beban yang digerakkan. Terminal U-V-W menerima tegangan 3 fasa dari TOR."]];
+$("#komp").innerHTML=KOMP.map(k=>`<details><summary>${k[0]}</summary><div>${k[1]}</div></details>`).join("");
+let kon=false;$("#ka").onclick=()=>{kon=!kon;$("#kon").setAttribute("y2",kon?70:20);$("#kst").textContent=kon?"Kontak tertutup":"Kontak terbuka";$("#ka").textContent=kon?"Lepas tegangan kumparan":"Beri tegangan kumparan"};
+
+/* Simulator */
+const T={P:[80,64,"L1-L2-L3",1],L1:[230,64,"L1"],N:[310,64,"N"],Q_in:[80,96,"1-3-5",1],Q_out:[80,148,"2-4-6",1],K_in:[80,184,"1-3-5",1],K_out:[80,284,"2-4-6",1],A1:[140,206,"A1"],A2:[140,230,"A2"],K13:[140,254,"13"],K14:[140,274,"14"],F_in:[80,320,"1-3-5",1],F_out:[80,392,"2-4-6",1],F95:[140,342,"95"],F96:[140,370,"96"],M:[80,432,"U-V-W",1],S0a:[210,142,"a"],S0b:[340,142,"b"],S1a:[210,212,"a"],S1b:[340,212,"b"]};
+const B=[[10,8,340,56,"Sumber 3 fasa 380 V",180,40],[20,96,120,52,"MCB 3 fasa",80,126],[20,184,120,100,"Kontaktor KM1",70,238],[20,320,120,72,"TOR F2",50,360],[210,120,130,44,"Tombol OFF (NC)",275,146],[210,190,130,44,"Tombol ON (NO)",275,216]];
+const REQ=[["P","Q_in","Sumber 3 fasa belum tersambung ke MCB (1-3-5)."],["Q_out","K_in","MCB (2-4-6) belum tersambung ke kontaktor (1-3-5)."],["K_out","F_in","Kontaktor (2-4-6) belum tersambung ke TOR (1-3-5)."],["F_out","M","TOR (2-4-6) belum tersambung ke motor U-V-W."],["L1","F95","TOR 95-96 belum dipasang seri pada rangkaian kontrol: tidak ada proteksi beban lebih (fasa L1 belum ke 95)."],["F96","S0a","TOR 96 belum tersambung ke tombol OFF (NC)."],["S0b","S1a","Tombol OFF belum tersambung ke tombol ON."],["S0b","K13","Kontak bantu 13 belum tersambung: self-holding gagal, motor mati saat tombol ON dilepas."],["S1b","K14","Kontak bantu 14 belum dipasang paralel dengan tombol ON: self-holding gagal."],["S1b","A1","Tombol ON belum tersambung ke kumparan A1."],["A2","N","Kumparan A2 belum tersambung ke netral."]];
+let W=[],sel=null,mode="Latihan",tm,sec=0,salah=0,hintPair=null;
+function uf(pairs){const p={};const f=x=>p[x]===undefined||p[x]===x?(p[x]=x):(p[x]=f(p[x]));pairs.forEach(([a,b])=>{p[f(a)]=f(b)});return f}
+function draw(){let s="";B.forEach(b=>{s+=`<rect class="blk" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="6"/><text x="${b[5]}" y="${b[6]}" text-anchor="middle" font-weight="700">${b[4]}</text>`});
+s+=`<circle class="blk" cx="80" cy="466" r="34"/><text x="80" y="456" text-anchor="middle" font-weight="700">M 3~</text><g class="rot"><line x1="62" y1="474" x2="98" y2="474" stroke="var(--cu)" stroke-width="3"/><line x1="80" y1="466" x2="80" y2="488" stroke="var(--cu)" stroke-width="3"/></g>`;
+W.forEach(([a,b],i)=>{const[x1,y1,,p1]=T[a],[x2,y2,,p2]=T[b];if(p1&&p2){const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,nx=-dy/l*4,ny=dx/l*4;["#C62828","#E0A800","#222"].forEach((c,k)=>{const o=k-1;s+=`<line class="w" stroke="${c}" stroke-width="3" x1="${x1+nx*o}" y1="${y1+ny*o}" x2="${x2+nx*o}" y2="${y2+ny*o}"/>`})}else{const c=(a==="L1"||b==="L1")?"#C62828":(a==="N"||b==="N")?"#1E5FC6":"var(--ink)";s+=`<line class="w" stroke="${c}" stroke-width="3" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`}s+=`<line class="wh" data-w="${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`});
+for(const id in T){const[x,y,l,p]=T[id];let ax="start",lx=x+10,ly=y+4;if(x===140||x>=340){ax="end";lx=x-9}if(y===64){ly=y+15;lx=x;ax="middle"}
+const c=(sel===id?"s ":"")+(hintPair&&hintPair.includes(id)?"h":"");s+=`<g class="${c}"><text x="${lx}" y="${ly}" text-anchor="${ax}" font-size="10">${l}</text><circle class="t" cx="${x}" cy="${y}" r="6.5"/><circle class="hit" data-t="${id}" cx="${x}" cy="${y}" r="17"/></g>`}
+$("#bd").innerHTML=s}
+$("#bd").addEventListener("click",e=>{const t=e.target.dataset.t,w=e.target.dataset.w;hintPair=null;
+if(w!==undefined){W.splice(+w,1);reset();draw();return}
+if(!t)return;if(!sel){sel=t;draw();return}
+if(sel===t){sel=null;draw();return}
+if(!!T[sel][3]!==!!T[t][3]){toast("Terminal 3 fasa hanya bisa ke terminal 3 fasa.");sel=null;draw();return}
+if(!W.some(([a,b])=>(a===sel&&b===t)||(a===t&&b===sel)))W.push([sel,t]);sel=null;reset();draw()});
+function reset(){$("#hasil").innerHTML="";$("#bd").classList.remove("run");$("#onoff").hidden=true}
+function cek(){const f=uf(W),f0=uf(REQ.map(r=>[r[0],r[1]])),msg=[];
+REQ.forEach(r=>{if(f(r[0])!==f(r[1]))msg.push(r[2])});
+const nets={};Object.keys(T).forEach(id=>{if(W.some(w=>w.includes(id))){(nets[f(id)]=nets[f(id)]||[]).push(id)}});
+Object.values(nets).forEach(n=>{const g=new Set(n.map(f0));if(g.size>1){msg.push(n.includes("L1")&&(n.includes("A2")||n.includes("N"))?"Fasa L1 tersambung langsung ke A2/netral: hubung singkat!":"Koneksi salah: terminal "+n.join(", ")+" tidak boleh tersambung satu sama lain.")}});return msg}
+$("#uji").onclick=()=>{hintPair=null;sel=null;draw();const h=$("#hasil");if(!W.length){h.innerHTML='<div class="er">Belum ada kabel. Ketuk dua terminal untuk menarik kabel.</div>';return}
+const m=cek();if(m.length){salah++;h.innerHTML='<div class="er"><b>Rangkaian belum benar ('+m.length+' masalah):</b><ul>'+m.slice(0,4).map(x=>"<li>"+x+"</li>").join("")+"</ul>"+(m.length>4?"<p>Perbaiki dulu masalah di atas, lalu uji lagi.</p>":"")+"</div>";$("#bd").classList.remove("run");$("#onoff").hidden=true;return}
+let t="Rangkaian benar. Tekan ON: kumparan A1-A2 bekerja, kontak utama menutup, dan motor berputar. Kontak 13-14 mengunci kontaktor (self-holding).";
+if(mode==="Tantangan"){clearInterval(tm);const sc=Math.max(10,100-salah*10-Math.floor(sec/6));best("t",sc);showBest();t+=" Skor: "+sc+" (waktu "+sec+" detik, "+salah+" kali salah).";}
+h.innerHTML='<div class="ok">'+t+"</div>";$("#onoff").hidden=false;$("#bd").classList.add("run")};
+$("#bon").onclick=()=>{$("#bd").classList.add("run");toast("Motor berputar")};$("#boff").onclick=()=>{$("#bd").classList.remove("run");toast("Motor berhenti")};
+$("#undo").onclick=()=>{W.pop();reset();draw()};$("#reset").onclick=()=>{W=[];sel=null;hintPair=null;salah=0;reset();draw();if(mode==="Tantangan")startT()};
+$("#hint").onclick=()=>{if(mode!=="Latihan"){toast("Petunjuk hanya tersedia di mode Latihan.");return}const f=uf(W),r=REQ.find(r=>f(r[0])!==f(r[1]));if(!r){toast("Kabel sudah lengkap. Tekan Uji Rangkaian.");return}hintPair=[r[0],r[1]];draw();toast("Hubungkan "+r[0].replace("_","-")+" dengan "+r[1].replace("_","-")+" (berkedip).")};
+function startT(){clearInterval(tm);sec=0;salah=0;tm=setInterval(()=>{sec++;$("#misi").innerHTML=misi()},1000)}
+function misi(){return mode==="Latihan"?"<b>Latihan:</b> rakit rangkaian daya (sumber, MCB, kontaktor, TOR, motor) lalu rangkaian kontrol (L1, TOR 95-96, OFF, ON, kontak 13-14, A1-A2, N). Pakai Petunjuk bila bingung.":mode==="Bebas"?"<b>Bebas:</b> rakit sendiri tanpa petunjuk, lalu tekan Uji Rangkaian.":"<b>Tantangan:</b> rakit secepat dan setepat mungkin. Waktu: "+sec+" detik, salah uji: "+salah+"."}
+function setMode(m){mode=m;$$("[data-m]").forEach(b=>b.classList.toggle("sel",b.dataset.m===m));W=[];sel=null;hintPair=null;reset();draw();clearInterval(tm);sec=0;salah=0;if(m==="Tantangan")startT();$("#misi").innerHTML=misi()}
+$$("[data-m]").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+
+/* Kuis */
+const Q=[["Apa fungsi kontak bantu NO 13-14 pada rangkaian DOL?",["Melindungi motor dari beban lebih","Mengunci kontaktor tetap aktif (self-holding)","Memutus rangkaian daya","Menyalakan lampu OFF"],1,"Kontak 13-14 dipasang paralel dengan tombol ON sehingga kumparan tetap teraliri arus setelah tombol ON dilepas."],
+["Terminal kumparan kontaktor diberi kode...",["1-3-5","95-96","A1-A2","13-14"],2,"A1-A2 adalah kumparan. 1-3-5 dan 2-4-6 kontak utama, 13-14 kontak bantu, 95-96 kontak TOR."],
+["TOR (thermal overload relay) berfungsi untuk...",["Menyalakan motor","Melindungi motor dari arus beban lebih","Mengubah arah putaran","Menurunkan tegangan"],1,"TOR trip saat arus melebihi batas dalam waktu tertentu dan membuka kontak 95-96."],
+["Tombol OFF pada rangkaian DOL memakai kontak...",["NC (normally closed)","NO (normally open)","NO dan NC bersamaan","Tidak memakai kontak"],0,"Tombol OFF berjenis NC; ditekan membuka rangkaian sehingga kumparan tidak teraliri arus."],
+["Kontak 95-96 TOR dipasang...",["Paralel dengan tombol ON","Seri pada rangkaian kontrol","Pada rangkaian daya","Setelah motor"],1,"Kontak NC 95-96 diseri pada rangkaian kontrol agar kumparan terputus saat TOR trip."],
+["Kode terminal kontak utama kontaktor adalah...",["A1-A2","13-14","1-3-5 dan 2-4-6","95-96"],2,"Kontak utama menghubungkan 1-3-5 (masuk) ke 2-4-6 (keluar) untuk menyalurkan daya ke motor."],
+["Motor mati saat tombol ON dilepas. Penyebab paling mungkin...",["Motor rusak","Kontak 13-14 belum dipasang paralel dengan tombol ON","TOR terlalu besar","Kabel U-V-W tertukar"],1,"Tanpa kontak bantu paralel, kumparan hanya teraliri arus selama tombol ON ditekan."],
+["Menurut warna kabel PUIL, kabel netral (N) berwarna...",["Merah","Kuning","Hitam","Biru"],3,"L1 merah, L2 kuning, L3 hitam, N biru, dan PE hijau-kuning."]];
+let qi=0,qs=0;
+function qr(){const z=$("#qz");if(qi>=Q.length){best("q",qs);showBest();z.innerHTML=`<div class="card"><h3>Skor akhir: ${qs} dari ${Q.length}</h3><p>${qs>=6?"Pemahamanmu sudah baik. Lanjutkan dengan mode Tantangan.":"Pelajari lagi Materi dan coba mode Latihan, lalu ulangi kuis."}</p><div class="row"><button class="pri" id="qu">Ulangi kuis</button></div></div>`;$("#qu").onclick=()=>{qi=0;qs=0;qr()};return}
+const q=Q[qi];z.innerHTML=`<p class="mut">Soal ${qi+1} dari ${Q.length}</p><div class="card"><b>${q[0]}</b>${q[1].map((o,i)=>`<button class="opt" data-i="${i}">${"ABCD"[i]}. ${o}</button>`).join("")}<div id="pb"></div></div>`;
+$$(".opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;$$(".opt").forEach(x=>x.disabled=true);$$(".opt")[q[2]].classList.add("good");if(i===q[2])qs++;else b.classList.add("bad");$("#pb").innerHTML=`<p><b>${i===q[2]?"Benar.":"Belum tepat."}</b> ${q[3]}</p><button class="pri" id="nx">${qi+1<Q.length?"Lanjut":"Lihat skor"}</button>`;$("#nx").onclick=()=>{qi++;qr()}})}
+qr();
+
+/* Troubleshooting */
+const TB=[["Motor tidak berputar saat tombol ON ditekan","Tidak ada tegangan kontrol, TOR sudah trip, tombol OFF rusak, kumparan putus, atau kabel kontrol lepas.","Cek MCB dan TOR (reset bila trip), ukur tegangan pada A1-A2, periksa kabel 95-96, tombol OFF, dan tombol ON."],["Motor mati saat tombol ON dilepas","Kontak bantu 13-14 belum dipasang paralel dengan tombol ON atau kontak bantu rusak.","Pasang 13-14 paralel dengan tombol ON dan periksa kekencangan terminalnya."],["Kontaktor bergetar atau berdengung","Tegangan kumparan terlalu rendah, kontak kotor, atau ada kotoran pada inti kontaktor.","Ukur tegangan kumparan, bersihkan inti, atau ganti kontaktor."],["TOR trip terus-menerus","Setelan arus TOR terlalu kecil, motor kelebihan beban, atau salah satu fasa hilang.","Setel TOR sesuai arus nominal motor, periksa beban mekanik, dan ukur ketiga fasa."],["MCB trip saat motor dihidupkan","Terjadi hubung singkat pada kabel atau belitan motor, atau rating MCB terlalu kecil.","Lepas kabel dan ukur isolasi, periksa belitan motor, lalu sesuaikan rating MCB."],["Motor berputar berlawanan arah","Urutan fasa tertukar (L1, L2, L3).","Tukar dua dari tiga kabel fasa pada sisi motor."]];
+$("#tb").innerHTML=TB.map(t=>`<details><summary>${t[0]}</summary><div><p><b>Kemungkinan penyebab:</b> ${t[1]}</p><p><b>Solusi:</b> ${t[2]}</p><p class="mut">Matikan dan kunci sumber listrik sebelum memeriksa panel.</p></div></details>`).join("");
+showBest();draw();route();
+</script>
+</body>
+</html>
